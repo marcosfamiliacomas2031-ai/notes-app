@@ -1,6 +1,26 @@
 import tkinter as tk
+import json
 
 notes = []
+
+
+def save_notes():
+    with open("notes.json", "w") as file:
+        json.dump(notes, file)
+
+
+def load_notes():
+    global notes
+
+    try:
+        with open("notes.json", "r") as file:
+            notes = json.load(file)
+
+        for note in notes:
+            listbox.insert(tk.END, note)
+
+    except FileNotFoundError:
+        notes = []
 
 
 def add_note():
@@ -10,6 +30,7 @@ def add_note():
         notes.append(note)
         listbox.insert(tk.END, note)
         entry.delete(0, tk.END)
+        save_notes()
 
 
 def delete_note():
@@ -19,6 +40,7 @@ def delete_note():
         index = selected[0]
         notes.pop(index)
         listbox.delete(index)
+        save_notes()
 
 
 window = tk.Tk()
@@ -55,5 +77,7 @@ listbox = tk.Listbox(
     height=15
 )
 listbox.pack(pady=10)
+
+load_notes()
 
 window.mainloop()
